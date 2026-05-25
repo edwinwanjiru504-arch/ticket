@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Advanced HELB Ticket System</title>
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- QR Code -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Auto Table -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:linear-gradient(135deg,#0f172a,#1e3a8a,#06b6d4);
+    min-height:100vh;
+    padding:20px;
+}
+
+.glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,0.2);
+}
+
+.ticket{
+    background:white;
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+}
+
+.left{
+    background:linear-gradient(180deg,#2563eb,#06b6d4);
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border-radius:12px;
+    border:none;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    text-align:left;
+    border-bottom:1px solid #ddd;
+}
+
+th{
+    background:#2563eb;
+    color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="max-w-7xl mx-auto">
+
+    <div class="grid lg:grid-cols-2 gap-8">
+
+        <!-- FORM -->
+        <div class="glass rounded-3xl p-8 text-white">
+
+            <h1 class="text-4xl font-bold mb-2">
+                HELB Smart Ticket Portal
+            </h1>
+
+            <p class="mb-8 text-slate-200">
+                Generate and store student booking tickets.
+            </p>
+
+            <div class="space-y-5">
+
+                <div>
+                    <label class="block mb-2">Student Full Name</label>
+                    <input type="text" id="name" placeholder="Enter full name">
+                </div>
+
+                <div>
+                    <label class="block mb-2">Phone Number</label>
+                    <input type="text" id="phone" placeholder="07XXXXXXXX">
+                </div>
+
+                <div>
+                    <label class="block mb-2">KCSE Index Number</label>
+                    <input type="text" id="index" placeholder="12345678901">
+                </div>
+
+                <div>
+                    <label class="block mb-2">KCSE Year</label>
+                    <input type="number" id="year" placeholder="2025">
+                </div>
+
+                <button
+                    onclick="generateTicket()"
+                    class="w-full bg-cyan-400 hover:bg-cyan-300 text-black font-semibold py-4 rounded-xl">
+
+                    Generate Ticket
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- TICKET -->
+        <div class="flex justify-center">
+
+            <div id="ticketCard"
+                 class="ticket hidden w-full max-w-md">
+
+                <div class="flex">
+
+                    <!-- LEFT -->
+                    <div class="left text-white w-24 flex justify-center items-center">
+
+                        <h2 class="rotate-[-90deg] font-bold tracking-widest text-lg whitespace-nowrap">
+                            HELB TICKET
+                        </h2>
+
+                    </div>
+
+                    <!-- RIGHT -->
+                    <div class="flex-1 p-6">
+
+                        <div class="flex justify-between items-center mb-5">
+
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-800">
+                                    Booking Ticket
+                                </h2>
+
+                                <p class="text-slate-500 text-sm">
+                                    Student Support Service
+                                </p>
+                            </div>
+
+                            <div class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                ACTIVE
+                            </div>
+
+                        </div>
+
+                        <div class="space-y-4">
+
+                            <div>
+                                <p class="text-slate-500 text-sm">
+                                    Student Name
+                                </p>
+
+                                <h3 id="tName"
+                                    class="font-semibold text-slate-800 text-lg">
+                                </h3>
+                            </div>
+
+                            <div>
+                                <p class="text-slate-500 text-sm">
+                                    Phone Number
+                                </p>
+
+                                <h3 id="tPhone"
+                                    class="font-semibold text-slate-800">
+                                </h3>
+                            </div>
+
+                            <div>
+                                <p class="text-slate-500 text-sm">
+                                    KCSE Index
+                                </p>
+
+                                <h3 id="tIndex"
+                                    class="font-semibold text-slate-800">
+                                </h3>
+                            </div>
+
+                            <div>
+                                <p class="text-slate-500 text-sm">
+                                    KCSE Year
+                                </p>
+
+                                <h3 id="tYear"
+                                    class="font-semibold text-slate-800">
+                                </h3>
+                            </div>
+
+                            <div>
+                                <p class="text-slate-500 text-sm">
+                                    Date & Time
+                                </p>
+
+                                <h3 id="tDate"
+                                    class="font-semibold text-slate-800">
+                                </h3>
+                            </div>
+
+                            <div class="bg-slate-100 p-4 rounded-2xl">
+
+                                <p class="text-slate-500 text-sm mb-1">
+                                    Ticket Number
+                                </p>
+
+                                <h2 id="ticketNo"
+                                    class="text-blue-700 text-2xl font-bold tracking-widest">
+                                </h2>
+
+                            </div>
+
+                            <!-- QR -->
+                            <div class="flex justify-center pt-2">
+
+                                <div id="qrcode"></div>
+
+                            </div>
+
+                        </div>
+
+                        <button
+                            onclick="downloadTicketPDF()"
+                            class="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold">
+
+                            Download Ticket PDF
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="bg-white rounded-3xl p-6 mt-10 shadow-2xl overflow-x-auto">
+
+        <div class="flex justify-between items-center mb-5">
+
+            <h2 class="text-2xl font-bold text-slate-800">
+                Stored Student Tickets
+            </h2>
+
+            <button
+                onclick="downloadAllPDF()"
+                class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl font-semibold">
+
+                Download All Records PDF
+
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Index</th>
+                    <th>Year</th>
+                    <th>Ticket No</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="tableBody"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+let students = [];
+let currentStudent = null;
+
+function generateTicket(){
+
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const index = document.getElementById("index").value.trim();
+    const year = document.getElementById("year").value.trim();
+
+    if(!name || !phone || !index || !year){
+
+        alert("Please fill all fields");
+
+        return;
+    }
+
+    const now = new Date();
+
+    const dateTime = now.toLocaleString();
+
+    const random = Math.floor(1000 + Math.random() * 9000);
+
+    const ticket = `HELB/${year}/${random}`;
+
+    currentStudent = {
+        name,
+        phone,
+        index,
+        year,
+        ticket,
+        dateTime
+    };
+
+    students.push(currentStudent);
+
+    // Display ticket
+
+    document.getElementById("tName").innerText = name;
+    document.getElementById("tPhone").innerText = phone;
+    document.getElementById("tIndex").innerText = index;
+    document.getElementById("tYear").innerText = year;
+    document.getElementById("ticketNo").innerText = ticket;
+    document.getElementById("tDate").innerText = dateTime;
+
+    document.getElementById("ticketCard").classList.remove("hidden");
+
+    // QR Code
+
+    document.getElementById("qrcode").innerHTML = "";
+
+    new QRCode(document.getElementById("qrcode"),{
+        text: `
+        Ticket: ${ticket}
+        Name: ${name}
+        Phone: ${phone}
+        `,
+        width:120,
+        height:120
+    });
+
+    // Add table row
+
+    updateTable();
+
+}
+
+function updateTable(){
+
+    const body = document.getElementById("tableBody");
+
+    body.innerHTML = "";
+
+    students.forEach((student,index)=>{
+
+        body.innerHTML += `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${student.name}</td>
+            <td>${student.phone}</td>
+            <td>${student.index}</td>
+            <td>${student.year}</td>
+            <td>${student.ticket}</td>
+            <td>${student.dateTime}</td>
+        </tr>
+        `;
+
+    });
+
+}
+
+function downloadTicketPDF(){
+
+    if(!currentStudent){
+
+        alert("Generate ticket first");
+
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+
+    const doc = new jsPDF();
+
+    doc.setFillColor(37,99,235);
+
+    doc.rect(0,0,210,30,"F");
+
+    doc.setTextColor(255,255,255);
+
+    doc.setFontSize(22);
+
+    doc.text("HELB STUDENT TICKET",20,20);
+
+    doc.setTextColor(0,0,0);
+
+    doc.setFontSize(14);
+
+    doc.text(`Name: ${currentStudent.name}`,20,50);
+
+    doc.text(`Phone: ${currentStudent.phone}`,20,65);
+
+    doc.text(`KCSE Index: ${currentStudent.index}`,20,80);
+
+    doc.text(`KCSE Year: ${currentStudent.year}`,20,95);
+
+    doc.text(`Date: ${currentStudent.dateTime}`,20,110);
+
+    doc.setTextColor(37,99,235);
+
+    doc.setFontSize(18);
+
+    doc.text(`Ticket No: ${currentStudent.ticket}`,20,135);
+
+    doc.save(currentStudent.ticket + ".pdf");
+
+}
+
+function downloadAllPDF(){
+
+    const { jsPDF } = window.jspdf;
+
+    const doc = new jsPDF();
+
+    doc.setFontSize(20);
+
+    doc.text("HELB STUDENT RECORDS",20,20);
+
+    const rows = students.map((student,index)=>[
+        index + 1,
+        student.name,
+        student.phone,
+        student.index,
+        student.year,
+        student.ticket,
+        student.dateTime
+    ]);
+
+    doc.autoTable({
+        head:[[
+            "#",
+            "Name",
+            "Phone",
+            "Index",
+            "Year",
+            "Ticket",
+            "Date"
+        ]],
+        body:rows,
+        startY:35
+    });
+
+    doc.save("HELB_All_Records.pdf");
+
+}
+
+</script>
+
+</body>
+</html>
